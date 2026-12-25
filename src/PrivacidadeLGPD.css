@@ -1,0 +1,49 @@
+.privacy-page{max-width:1600px;margin:0 auto;padding:29px 7px 22px;color:#37324c}
+.privacy-back{display:flex;align-items:center;gap:7px;padding:0;margin:0 0 20px;border:0;background:transparent;color:#8175b6;font-size:10px;cursor:pointer}
+.privacy-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.privacy-eyebrow{display:flex;align-items:center;gap:7px;margin-bottom:9px;color:#8876ce;font-size:9px;font-weight:800;letter-spacing:1.4px}
+.privacy-eyebrow span{width:6px;height:6px;border-radius:50%;background:#8d79e2}
+.privacy-heading h1{margin:0;color:#302c45;font-family:Manrope,sans-serif;font-size:clamp(24px,2.4vw,31px);letter-spacing:-1.2px}
+.privacy-heading p{margin:7px 0 0;color:#9290a3;font-size:11px}
+.privacy-heading-actions{display:flex;gap:8px}
+.privacy-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border:1px solid #7660d2;border-radius:8px;background:#7660d2;color:white;font-size:10px;font-weight:700;cursor:pointer}
+.privacy-primary:hover{background:#6650c2}
+.privacy-secondary{min-height:38px;padding:0 13px;border:1px solid #e8e5f2;border-radius:8px;background:#fff;color:#777389;font-size:10px;font-weight:600;cursor:pointer}
+.privacy-tabs{display:flex;gap:7px;padding:5px;margin-bottom:16px;border:1px solid #e9e5f2;border-radius:11px;background:#fff;width:max-content;max-width:100%;overflow-x:auto}
+.privacy-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border:0;border-radius:7px;background:transparent;color:#89859a;font-size:10px;font-weight:600;white-space:nowrap;cursor:pointer}
+.privacy-tabs button.active{background:#f0edff;color:#725bc9}
+.privacy-notice{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:16px;border:1px solid #e8e1ff;border-radius:12px;background:#f5f2ff;color:#7863c9}
+.privacy-notice>svg{flex-shrink:0}.privacy-notice div{display:flex;flex-direction:column;gap:4px}.privacy-notice strong{color:#5f4caa;font-size:10px}.privacy-notice span{color:#8c83ac;font-size:9px;line-height:1.5}
+.privacy-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.privacy-stat{min-height:105px;display:grid;grid-template-columns:39px 1fr;grid-template-rows:auto 1fr;align-items:center;column-gap:11px;padding:16px;border:1px solid rgba(232,229,242,.8);border-radius:14px;background:#fff;box-shadow:0 5px 20px rgba(62,51,108,.025)}
+.privacy-stat-icon{grid-row:1/3;width:36px;height:36px;display:grid;place-items:center;border-radius:10px}
+.privacy-stat-icon.purple{color:#7961d4;background:#eeeaff}.privacy-stat-icon.green{color:#5cae91;background:#e8f7f0}.privacy-stat-icon.orange{color:#dc9b5b;background:#fff3e7}.privacy-stat-icon.blue{color:#5795d4;background:#edf5ff}
+.privacy-stat>span:not(.privacy-stat-icon){color:#9290a2;font-size:9px;font-weight:600}.privacy-stat>strong{align-self:start;color:#363149;font-family:Manrope,sans-serif;font-size:25px;letter-spacing:-.7px}
+.privacy-overview-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.privacy-panel{padding:20px;border:1px solid rgba(232,229,242,.8);border-radius:15px;background:#fff;box-shadow:0 5px 20px rgba(62,51,108,.025)}
+.privacy-panel-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.privacy-panel-title h2{margin:0;color:#39344f;font-family:Manrope,sans-serif;font-size:13px}
+.privacy-panel-title p{margin:5px 0 0;color:#a09dae;font-size:9px;line-height:1.5}
+.privacy-link{display:inline-flex;align-items:center;gap:5px;padding:4px 0;border:0;background:transparent;color:#7965c5;font-size:9px;font-weight:700;white-space:nowrap;cursor:pointer}
+.privacy-progress-summary{padding:19px 0 16px;border-bottom:1px solid #f1eff5}
+.privacy-progress-number{display:flex;align-items:baseline;gap:7px;margin-bottom:11px}
+.privacy-progress-number strong{font-family:Manrope,sans-serif;font-size:25px;color:#37324c}.privacy-progress-number span{font-size:9px;color:#9995a8}
+.privacy-progress-track{height:7px;border-radius:20px;background:#f0eef5;overflow:hidden}.privacy-progress-track>div{height:100%;border-radius:20px;background:#8069d5;transition:width .2s}
+.privacy-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.privacy-legend span,.privacy-control-breakdown span{display:flex;align-items:center;gap:6px;color:#8f8b9e;font-size:9px}
+.dot-green,.dot-orange,.dot-red{width:7px;height:7px;display:inline-block;border-radius:50%;background:#65b394}.dot-orange{background:#e2a363}.dot-red{background:#d47782}
+.privacy-mini-list{display:flex;flex-direction:column}
+.privacy-mini-list>div{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f3f1f6}
+.privacy-mini-list>div:last-child{border-bottom:0}
+.privacy-mini-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#f0edff;color:#8069d5;flex-shrink:0}
+.privacy-mini-list>div>div:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.privacy-mini-list strong{overflow:hidden;color:#57526b;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.privacy-mini-list span{color:#a09dae;font-size:8px}
+.privacy-status{display:inline-flex;align-items:center;padding:6px 9px;border-radius:20px;font-size:8px;font-weight:700;white-space:nowrap}
+.privacy-status.done{background:#eaf7f0;color:#4c9d7b}.privacy-status.review{background:#f0edff;color:#8069d5}.privacy-status.pending{background:#fff3e8;color:#d18a4e}
+.privacy-control-score{display:flex;align-items:center;justify-content:center;gap:24px;padding:20px 0}
+.privacy-score-ring{width:112px;height:112px;display:grid;place-items:center;border-radius:50%;flex-shrink:0}
+.privacy-score-ring>div{width:88px;height:88px;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:50%;background:#fff}
+.privacy-score-ring strong{color:#37324c;font-family:Manrope,sans-serif;font-size:22px}.privacy-score-ring span{margin-top:2px;color:#9995a8;font-size:8px}
+.privacy-score-details{display:flex;flex-direction:column;gap:5px}.privacy-score-details strong{color:#5b5570;font-size:14px}.privacy-score-details span,.privacy-score-details small{color:#9995a8;font-size:9px}.privacy-score-details small{max-width:180px;line-height:1.5}
+.privacy-control-breakdown{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid #f1eff5}
+.privacy-control-breakdown span{justify-content:space-between}.privacy-control-breakdown span i{margin-right:2px}.privacy-control-breakdown span strong{margin-left:auto;color:#615b76;font-size:9px}
