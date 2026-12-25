@@ -3,9 +3,10 @@ import hashlib
 import json
 import re
 import sys
-from datetime import datetime, timezone
+import html
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import quote, urlencode
 import xml.etree.ElementTree as ET
 
 import requests
@@ -26,21 +27,41 @@ ANPD_URL = (
     "institucional/atos-normativos/regulamentacoes_anpd/"
 )
 
+BCB_API = (
+    "https://www.bcb.gov.br/api/search/app/normativos/"
+    "buscanormativos"
+)
+
+TIMEOUT = 40
+
 
 def make_id(institution, title, url):
     raw = f"{institution}|{url or title}".lower()
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:20]
 
 
+def clean_text(value):
+    if value is None:
+        return ""
+
+    value = html.unescape(str(value))
+    value = re.sub(r"<[^>]+>", " ", value)
+    value = re.sub(r"\s+", " ", value)
+
+    return value.strip()
+
+
 def parse_date(value):
     if not value:
         return ""
 
-    value = value.strip()
+    value = str(value).strip()
 
     formats = [
         "%d/%m/%Y",
         "%Y-%m-%d",
+        "%Y-%m-%dT%H:%M:%SZ",
+        "%Y-%m-%dT%H:%M:%S%z",
         "%a, %d %b %Y %H:%M:%S %z",
     ]
 
@@ -49,6 +70,11 @@ def parse_date(value):
             return datetime.strptime(value, fmt).date().isoformat()
         except ValueError:
             continue
+
+    match = re.search(r"\d{4}-\d{2}-\d{2}", value)
+
+    if match:
+        return match.group(0)
 
     return ""
 
@@ -59,7 +85,7 @@ def collect_cvm():
     response = requests.get(
         CVM_FEED,
         headers=HEADERS,
-        timeout=30,
+        timeout=TIMEOUT,
     )
     response.raise_for_status()
 
@@ -83,7 +109,7 @@ def collect_cvm():
             "number": "",
             "title": title,
             "publicationDate": parse_date(pub_date),
-            "subject": description,
+            "subject": clean_text(description),
             "status": "Não analisada",
             "officialUrl": link,
             "notes": "",
@@ -102,7 +128,7 @@ def collect_anpd():
     response = requests.get(
         ANPD_URL,
         headers=HEADERS,
-        timeout=30,
+        timeout=TIMEOUT,
     )
     response.raise_for_status()
 
@@ -122,6 +148,8 @@ def collect_anpd():
                 continue
 
             title = link_tag.get_text(" ", strip=True)
+
+            from urllib.parse import urljoin
             link = urljoin(ANPD_URL, link_tag["href"])
 
             if not title:
@@ -195,6 +223,192 @@ def collect_anpd():
     return results
 
 
+def normalize_bcb_row(row):
+    """
+    Converte os registros retornados pela busca do BCB
+    para um formato uniforme.
+    """
+
+    if isinstance(row, dict) and "Cells" in row:
+        row = {
+            cell.get("Key"): cell.get("Value")
+            for cell in row.get("Cells", [])
+            if isinstance(cell, dict)
+        }
+
+    return row if isinstance(row, dict) else {}
+
+
+def get_field(row, *names):
+    for name in names:
+        value = row.get(name)
+
+        if value not in (None, ""):
+            return value
+
+    return ""
+
+
+def collect_bcb_cmn():
+    print("Consultando API oficial de normativos do BCB e CMN...")
+
+    today = datetime.now(timezone.utc).date()
+    start_date = today - timedelta(days=180)
+
+    query_text = (
+        "ContentType:normativo AND contentSource:normativos"
+    )
+
+    params = {
+        "querytext": query_text,
+        "rowlimit": 500,
+        "startrow": 0,
+        "sortlist": "Data1OWSDATE:descending",
+        "refinementfilters": (
+            f"Data:range(datetime({start_date.isoformat()}),"
+            f"datetime({today.isoformat()}))"
+        ),
+    }
+
+    response = requests.get(
+        BCB_API,
+        params=params,
+        headers=HEADERS,
+        timeout=TIMEOUT,
+    )
+
+    response.raise_for_status()
+    data = response.json()
+
+    total_rows = int(data.get("TotalRows", 0) or 0)
+
+    print(f"BCB/CMN: {total_rows} resultados disponíveis na consulta.")
+
+    results = []
+    start_row = 0
+
+    while start_row < total_rows:
+        params["startrow"] = start_row
+
+        page_response = requests.get(
+            BCB_API,
+            params=params,
+            headers=HEADERS,
+            timeout=TIMEOUT,
+        )
+
+        page_response.raise_for_status()
+        page_data = page_response.json()
+
+        rows = page_data.get("Rows", [])
+
+        if not rows:
+            break
+
+        for original_row in rows:
+            row = normalize_bcb_row(original_row)
+
+            title = clean_text(
+                get_field(row, "Title", "titulo", "Título")
+            )
+
+            number = clean_text(
+                get_field(
+                    row,
+                    "NumeroOWSNMBR",
+                    "Numero",
+                    "numero",
+                )
+            )
+
+            document_type = clean_text(
+                get_field(
+                    row,
+                    "TipodoNormativoOWSCHCS",
+                    "Tipo",
+                    "tipo",
+                )
+            )
+
+            subject = clean_text(
+                get_field(
+                    row,
+                    "AssuntoNormativoOWSMTXT",
+                    "Assunto",
+                    "HitHighlightedSummary",
+                )
+            )
+
+            publication_date = parse_date(
+                get_field(
+                    row,
+                    "Data1OWSDATE",
+                    "Data",
+                    "data",
+                )
+            )
+
+            official_url = clean_text(
+                get_field(row, "Path", "Url", "URL")
+            )
+
+            if not title:
+                title = " ".join(
+                    part for part in [document_type, number]
+                    if part
+                )
+
+            if not title:
+                continue
+
+            if official_url and official_url.startswith("/"):
+                official_url = (
+                    "https://www.bcb.gov.br" + official_url
+                )
+
+            if not official_url.startswith("http"):
+                official_url = (
+                    "https://www.bcb.gov.br/estabilidadefinanceira/"
+                    "buscanormas?"
+                    + urlencode({"conteudo": title})
+                )
+
+            type_text = f"{document_type} {title}".lower()
+
+            if "cmn" in type_text:
+                institution = "Conselho Monetário Nacional"
+                source_name = "BCB - Busca de Normas - CMN"
+            else:
+                institution = "Banco Central do Brasil"
+                source_name = "BCB - Busca de Normas"
+
+            results.append({
+                "id": make_id(institution, title, official_url),
+                "institution": institution,
+                "number": number,
+                "title": title,
+                "publicationDate": publication_date,
+                "subject": subject,
+                "status": "Não analisada",
+                "officialUrl": official_url,
+                "notes": (
+                    f"Tipo de ato identificado na fonte: "
+                    f"{document_type}"
+                ),
+                "source": source_name,
+                "sourceType": "automatic",
+                "capturedAt": datetime.now(timezone.utc).isoformat(),
+            })
+
+        start_row += len(rows)
+
+        if len(rows) < 500:
+            break
+
+    print(f"BCB/CMN: {len(results)} registros coletados.")
+    return results
+
+
 def load_previous():
     if not OUTPUT.exists():
         return []
@@ -219,6 +433,7 @@ def main():
     collectors = [
         ("CVM", collect_cvm),
         ("ANPD", collect_anpd),
+        ("BCB/CMN", collect_bcb_cmn),
     ]
 
     for name, collector in collectors:
@@ -230,17 +445,21 @@ def main():
             print(f"ERRO - {message}")
 
     if not collected and errors:
-        print("Nenhuma fonte respondeu. O arquivo anterior será preservado.")
+        print("Nenhuma fonte respondeu. Arquivo anterior preservado.")
         sys.exit(1)
 
     previous = load_previous()
-    merged = {item.get("id"): item for item in previous if item.get("id")}
+
+    merged = {
+        item.get("id"): item
+        for item in previous
+        if item.get("id")
+    }
 
     for item in collected:
         existing = merged.get(item["id"])
 
         if existing:
-            # Preserva o status e as observações do usuário.
             item["status"] = existing.get(
                 "status", item["status"]
             )
