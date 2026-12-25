@@ -6,7 +6,7 @@ import sys
 import html
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode, urljoin
 import xml.etree.ElementTree as ET
 
 import requests
@@ -41,14 +41,72 @@ def make_id(institution, title, url):
 
 
 def clean_text(value):
+    """
+    Converte HTML em texto simples e remove espaços desnecessários.
+    Também trata entidades HTML, como &nbsp; e &ordm;.
+    """
+
     if value is None:
         return ""
 
     value = html.unescape(str(value))
-    value = re.sub(r"<[^>]+>", " ", value)
-    value = re.sub(r"\s+", " ", value)
 
-    return value.strip()
+    soup = BeautifulSoup(value, "html.parser")
+
+    for element in soup(["script", "style", "noscript"]):
+        element.decompose()
+
+    text = soup.get_text(" ", strip=True)
+    text = html.unescape(text)
+    text = re.sub(r"\s+", " ", text)
+
+    return text.strip()
+
+
+def clean_cvm_description(value):
+    """
+    Extrai o assunto da descrição da CVM sem misturar
+    links de documentos, versões consolidadas e consultas públicas.
+
+    Prioriza os parágrafos anteriores à primeira linha horizontal.
+    """
+
+    if not value:
+        return ""
+
+    value = html.unescape(str(value))
+    soup = BeautifulSoup(value, "html.parser")
+
+    for element in soup(["script", "style", "noscript"]):
+        element.decompose()
+
+    relevant_paragraphs = []
+
+    # Percorre parágrafos e linhas horizontais na ordem original.
+    for element in soup.find_all(["p", "hr"]):
+
+        # A primeira linha horizontal normalmente separa
+        # o assunto da área de links e documentos.
+        if element.name == "hr":
+            break
+
+        paragraph_text = element.get_text(" ", strip=True)
+
+        if paragraph_text:
+            relevant_paragraphs.append(paragraph_text)
+
+    if relevant_paragraphs:
+        result = " ".join(relevant_paragraphs)
+    else:
+        result = soup.get_text(" ", strip=True)
+
+    result = html.unescape(result)
+    result = re.sub(r"\s+", " ", result)
+
+    # Remove espaços antes de pontuação.
+    result = re.sub(r"\s+([.,;:])", r"\1", result)
+
+    return result.strip()
 
 
 def parse_date(value):
@@ -95,10 +153,21 @@ def collect_cvm():
     results = []
 
     for item in items:
-        title = item.findtext("title", default="").strip()
+        title = clean_text(
+            item.findtext("title", default="")
+        )
+
         link = item.findtext("link", default="").strip()
-        description = item.findtext("description", default="").strip()
-        pub_date = item.findtext("pubDate", default="").strip()
+
+        description = item.findtext(
+            "description",
+            default="",
+        )
+
+        pub_date = item.findtext(
+            "pubDate",
+            default="",
+        ).strip()
 
         if not title:
             continue
@@ -109,7 +178,7 @@ def collect_cvm():
             "number": "",
             "title": title,
             "publicationDate": parse_date(pub_date),
-            "subject": clean_text(description),
+            "subject": clean_cvm_description(description),
             "status": "Não analisada",
             "officialUrl": link,
             "notes": "",
@@ -148,16 +217,17 @@ def collect_anpd():
                 continue
 
             title = link_tag.get_text(" ", strip=True)
-
-            from urllib.parse import urljoin
             link = urljoin(ANPD_URL, link_tag["href"])
 
             if not title:
                 continue
 
-            subject = cells[1].get_text(" ", strip=True)
+            subject = clean_text(
+                cells[1].get_text(" ", strip=True)
+            )
+
             status = (
-                cells[2].get_text(" ", strip=True)
+                clean_text(cells[2].get_text(" ", strip=True))
                 if len(cells) > 2
                 else ""
             )
@@ -460,9 +530,12 @@ def main():
         existing = merged.get(item["id"])
 
         if existing:
+            # Preserva o acompanhamento feito manualmente
+            # no dashboard, mas atualiza os dados da fonte.
             item["status"] = existing.get(
                 "status", item["status"]
             )
+
             item["notes"] = existing.get(
                 "notes", item["notes"]
             )
