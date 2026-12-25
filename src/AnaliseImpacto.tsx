@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, Plus, Search, ClipboardCheck, FileText, Pencil,
-  Trash2, X, CalendarDays, ExternalLink, ShieldCheck,
+  Trash2, X, ShieldCheck,
   AlertTriangle, Clock3, CheckCircle2
 } from "lucide-react";
 import "./AnaliseImpacto.css";

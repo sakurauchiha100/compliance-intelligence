@@ -12,7 +12,6 @@ import {
   X,
   Users,
   AlertCircle,
-  CheckCircle2,
   Clock3,
   FileText,
 } from "lucide-react";
