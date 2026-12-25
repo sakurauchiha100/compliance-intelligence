@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# Compliance Intelligence
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Plataforma de inteligência regulatória e gestão de compliance.
 
-Currently, two official plugins are available:
+## Sobre o projeto
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+O Compliance Intelligence é um projeto desenvolvido para centralizar o acompanhamento de normas regulatórias, apoiar análises de impacto e organizar ações de adequação relacionadas às exigências de órgãos reguladores.
 
-## React Compiler
+A proposta é facilitar o monitoramento regulatório e transformar atualizações normativas em informações estruturadas para as áreas de Compliance e Governança.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Funcionalidades
 
-## Expanding the Oxlint configuration
+- Dashboard de visão geral.
+- Monitor regulatório.
+- Análise de impacto normativo.
+- Gestão de planos de ação.
+- Privacidade e LGPD.
+- Políticas e normas internas.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Tecnologias
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+- React
+- TypeScript
+- Vite
+- CSS
+- Lucide React
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Objetivo
+
+Projeto de portfólio voltado à aplicação de tecnologia em Compliance, Governança Corporativa, monitoramento regulatório e proteção de dados.
+
+## Status do desenvolvimento
+
+Em desenvolvimento.
+
+As próximas etapas incluem a integração com fontes oficiais de órgãos reguladores e a implementação de mecanismos automatizados de identificação de novas normas.
+
+---
+
+Desenvolvido como projeto independente de portfólio.
